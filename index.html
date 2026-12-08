@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- VERSION: V3-SHEET-SYNC-2026-11-17 (kasse = net - totalDraw + Google Sheet auto-sync) -->
+<!-- VERSION: V4-SHEET-SYNC-HARDCODED-2026-12-08 (kasse = net - totalDraw + auto-sync URL hardcoded) -->
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
@@ -52,8 +52,14 @@ const SYNC_ON = SUPABASE_URL.indexOf("supabase.co") !== -1 && SUPABASE_KEY.lengt
 // الرابط بيتحط من الإعدادات (Settings)، وبيتخزّن محليًا. السر نفسه اللي في Apps Script.
 const SHEET_SYNC_SECRET = "elgendy2026";
 const SHEET_URL_KEY = "partnership_sheet_url";
+// الرابط الثابت للمزامنة التلقائية — المزامنة بتشتغل لوحدها من غير ما حد يلصقه
+const SHEET_URL_DEFAULT = "https://script.google.com/macros/s/AKfycbyTaE6SUHssF5AsSHXbT8DhD3qplRJMULdxXHGN1zNdof2qcHTQJkFddgqME-VqqQyQzQ/exec";
 function getSheetUrl() {
-  try { return localStorage.getItem(SHEET_URL_KEY) || ""; } catch (e) { return ""; }
+  try {
+    var saved = localStorage.getItem(SHEET_URL_KEY);
+    if (saved && saved.indexOf("script.google.com") !== -1) return saved;
+  } catch (e) {}
+  return SHEET_URL_DEFAULT;
 }
 function pushToSheet(data) {
   var url = getSheetUrl();
